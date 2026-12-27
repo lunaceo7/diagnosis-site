@@ -46,6 +46,16 @@
   .yn button{ border-radius:.75rem; padding:1rem; font-size:1.125rem; font-weight:700; }
   .yn .yes{ border:none; color:#fff; }
   .yn .no{ border:2px solid var(--border); background:var(--surface); color:var(--text); }
+  /* contact（診断中の任意の連絡先） */
+  .contactbox{ margin-top:2.5rem; border-top:1px solid var(--border); padding-top:1rem; }
+  .contactbox .contact-lead{ margin:0; font-size:.8125rem; line-height:1.7; color:var(--dim); }
+  .contact-row{ margin-top:.5rem; display:flex; gap:.5rem; }
+  .contact-row input[type="email"]{ flex:1; min-width:0; border:1px solid var(--border); background:var(--surface);
+    color:var(--text); border-radius:.5rem; padding:.5rem .75rem; }
+  .contact-row button{ flex-shrink:0; border:1px solid var(--border); background:var(--surface); color:var(--text);
+    border-radius:.5rem; padding:.5rem 1rem; font-weight:700; }
+  .contact-done{ margin:0; font-size:.8125rem; color:var(--dim); }
+  .contact-error{ margin:.5rem 0 0; font-size:.8125rem; font-weight:700; color:#b91c1c; }
   /* result */
   .result-head{ display:flex; justify-content:space-between; align-items:center; gap:.75rem; }
   .result-head .rtitle{ font-size:.875rem; font-weight:500; margin:0; }
@@ -192,6 +202,8 @@ var ENTRY = {
 
 /* ===== ファネル計測（匿名） =====
    診断の開始・設問への到達・完了・離脱を、名前やIPなしで記録する。
+   ただし、質問画面で本人が任意で残したメールアドレスだけは、event=contact として
+   別タブ（leads）に記録する（見込み客として扱うため。ファネル集計には混ぜない）。
    送信先URL（FUNNEL_URL）が未設定なら計測だけが無効になり、診断の動作には影響しない。
    設計: funnel-design.md ／ デプロイ手順: funnel-deploy.md */
 var FUNNEL_URL = "https://script.google.com/macros/s/AKfycbygRWDmLyTwp7yd5Xst-jyM23e2fF3kijI1Y8My4aacXIwKuOaFvlckjo0WEJ1j9I5jXQ/exec"; /* ← デプロイ後に Apps Script のウェブアプリURLを設定する */
@@ -202,7 +214,10 @@ var funnel = {
   type: null,       /* 診断種別（sns / muse） */
   lastQuestion: 0,  /* 最後に表示された設問番号（1始まり） */
   completed: false, /* 全問回答済みか */
-  leaveSent: false  /* 離脱イベントを送ったか */
+  leaveSent: false, /* 離脱イベントを送ったか */
+  contactSent: false, /* 任意の連絡先を送信済みか */
+  contactDraft: "",   /* 連絡先欄の入力途中の値（再描画で消えないように保持） */
+  contactError: ""    /* 連絡先欄のエラー表示 */
 };
 
 function funnelNewSid(){
@@ -244,7 +259,28 @@ function funnelStart(type){
   funnel.lastQuestion = 0;
   funnel.completed = false;
   funnel.leaveSent = false;
+  funnel.contactSent = false;
+  funnel.contactDraft = "";
+  funnel.contactError = "";
   funnelSend("start", 1, false);
+}
+
+/* 任意の連絡先の送信。ファネルと同じGET方式で event=contact として送り、
+   受け側で leads タブに記録される。失敗しても診断は止めない。 */
+function funnelContact(email){
+  if (!FUNNEL_URL || !funnel.sid || funnel.contactSent) return;
+  funnel.contactSent = true;
+  try {
+    var url = FUNNEL_URL
+      + "?occasion=" + encodeURIComponent(FUNNEL_OCCASION)
+      + "&sid=" + encodeURIComponent(funnel.sid)
+      + "&type=" + encodeURIComponent(funnel.type || "")
+      + "&event=contact"
+      + "&question=" + encodeURIComponent(funnel.lastQuestion || 0)
+      + "&email=" + encodeURIComponent(email)
+      + "&at=" + encodeURIComponent(new Date().toISOString());
+    fetch(url, { method: "GET", mode: "no-cors", keepalive: true }).catch(function(){});
+  } catch (e) { /* 送信の失敗で診断を止めない */ }
 }
 
 function funnelReach(question){
@@ -341,7 +377,24 @@ function quizHtml(){
       (index > 0 ? '<button type="button" class="backlink" style="margin-top:1.5rem" data-action="prev">← 前の質問に戻る</button>' : '') +
       '</div>';
   }
+  h += contactBoxHtml();
   return h + '</section>';
+}
+
+/* 診断中の任意の連絡先欄。質問画面の下に小さく置き、診断の流れは止めない。
+   入力しなくても診断・結果・申込は今までどおり全部できる。 */
+function contactBoxHtml(){
+  if (funnel.contactSent){
+    return '<div class="contactbox" id="contact-box"><p class="contact-done">受け付けました</p></div>';
+  }
+  return '<div class="contactbox" id="contact-box">' +
+    '<p class="contact-lead">結果の続きや個別相談の案内をメールで受け取る方は、こちらにメールアドレスを残せます（任意）</p>' +
+    '<div class="contact-row">' +
+      '<input type="email" id="contact-email" autocomplete="email" inputmode="email" placeholder="メールアドレス" value="' + esc(funnel.contactDraft) + '">' +
+      '<button type="button" data-action="contact-send">送る</button>' +
+    '</div>' +
+    (funnel.contactError ? '<p class="contact-error" role="alert">' + esc(funnel.contactError) + '</p>' : '') +
+    '</div>';
 }
 
 /* ===== 結果 ===== */
@@ -574,9 +627,29 @@ function bind(){
         readFormInputs();
         formState.slots.splice(Number(el.getAttribute("data-index")), 1);
         render();
+      } else if (action === "contact-send"){
+        var emailEl = document.getElementById("contact-email");
+        var email = emailEl ? emailEl.value.trim() : "";
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+          funnel.contactError = "メールアドレスの形を確認してください。";
+          render();
+          return;
+        }
+        funnel.contactError = "";
+        funnelContact(email);
+        /* 診断の流れを止めないよう、画面全体は描き直さず欄だけ差し替える */
+        var box = document.getElementById("contact-box");
+        if (box) box.innerHTML = '<p class="contact-done">受け付けました</p>';
       }
     });
   });
+  /* 連絡先欄の入力途中の値を保持する（回答で再描画されても消えないように） */
+  var contactEl = document.getElementById("contact-email");
+  if (contactEl){
+    contactEl.addEventListener("input", function(){
+      funnel.contactDraft = contactEl.value;
+    });
+  }
   var form = document.getElementById("apply-form");
   if (form){
     form.addEventListener("submit", function(ev){
