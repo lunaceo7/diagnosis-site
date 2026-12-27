@@ -303,7 +303,7 @@ function funnelApply(){
 function funnelLeave(){
   if (!funnel.sid || funnel.completed || funnel.leaveSent) return;
   funnel.leaveSent = true;
-  funnelSend("leave", funnel.lastQuestion, true);
+  funnelSend("leave", funnel.lastQuestion, false);
 }
 
 /* ===== 画面遷移の状態 ===== */
