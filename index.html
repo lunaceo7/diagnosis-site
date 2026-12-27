@@ -220,24 +220,20 @@ function funnelNewSid(){
 function funnelSend(eventName, question, useBeacon){
   if (!FUNNEL_URL || !funnel.sid) return;
   try {
-    var payload = JSON.stringify({
-      occasion: FUNNEL_OCCASION,
-      sid: funnel.sid,
-      type: funnel.type,
-      event: eventName,
-      question: question || 0,
-      at: new Date().toISOString()
-    });
+    /* 送信はGET（クエリ）で行う。Apps Scriptの /exec はPOSTに302を返し、
+       ブラウザは302でPOSTをGETへ変えて本文を落とすため、POSTでは届かない。
+       2026-12-27の実地テストで確認済み（curlの強制POSTは着信、ブラウザPOSTは不着）。 */
+    var url = FUNNEL_URL
+      + "?occasion=" + encodeURIComponent(FUNNEL_OCCASION)
+      + "&sid=" + encodeURIComponent(funnel.sid)
+      + "&type=" + encodeURIComponent(funnel.type || "")
+      + "&event=" + encodeURIComponent(eventName)
+      + "&question=" + encodeURIComponent(question || 0)
+      + "&at=" + encodeURIComponent(new Date().toISOString());
     if (useBeacon && typeof navigator !== "undefined" && navigator.sendBeacon) {
-      navigator.sendBeacon(FUNNEL_URL, new Blob([payload], { type: "text/plain;charset=UTF-8" }));
+      navigator.sendBeacon(url);
     } else {
-      fetch(FUNNEL_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=UTF-8" },
-        body: payload,
-        keepalive: true
-      }).catch(function(){});
+      fetch(url, { method: "GET", mode: "no-cors", keepalive: true }).catch(function(){});
     }
   } catch (e) { /* 計測の失敗で診断を止めない */ }
 }
