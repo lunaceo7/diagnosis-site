@@ -190,6 +190,90 @@ var ENTRY = {
   memo: "entry.548651926"
 };
 
+/* ===== ファネル計測（匿名） =====
+   診断の開始・設問への到達・完了・離脱を、名前やIPなしで記録する。
+   送信先URL（FUNNEL_URL）が未設定なら計測だけが無効になり、診断の動作には影響しない。
+   設計: funnel-design.md ／ デプロイ手順: funnel-deploy.md */
+var FUNNEL_URL = "https://script.google.com/macros/s/AKfycbygRWDmLyTwp7yd5Xst-jyM23e2fF3kijI1Y8My4aacXIwKuOaFvlckjo0WEJ1j9I5jXQ/exec"; /* ← デプロイ後に Apps Script のウェブアプリURLを設定する */
+var FUNNEL_OCCASION = "0114"; /* 対象回の識別子（申込タブ名と揃える） */
+
+var funnel = {
+  sid: null,        /* 診断1回ごとの匿名ID */
+  type: null,       /* 診断種別（sns / muse） */
+  lastQuestion: 0,  /* 最後に表示された設問番号（1始まり） */
+  completed: false, /* 全問回答済みか */
+  leaveSent: false  /* 離脱イベントを送ったか */
+};
+
+function funnelNewSid(){
+  try {
+    var buf = new Uint8Array(8);
+    crypto.getRandomValues(buf);
+    return Array.prototype.map.call(buf, function(b){
+      return ("0" + b.toString(16)).slice(-2);
+    }).join("");
+  } catch (e) {
+    return "s" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+  }
+}
+
+function funnelSend(eventName, question, useBeacon){
+  if (!FUNNEL_URL || !funnel.sid) return;
+  try {
+    var payload = JSON.stringify({
+      occasion: FUNNEL_OCCASION,
+      sid: funnel.sid,
+      type: funnel.type,
+      event: eventName,
+      question: question || 0,
+      at: new Date().toISOString()
+    });
+    if (useBeacon && typeof navigator !== "undefined" && navigator.sendBeacon) {
+      navigator.sendBeacon(FUNNEL_URL, new Blob([payload], { type: "text/plain;charset=UTF-8" }));
+    } else {
+      fetch(FUNNEL_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=UTF-8" },
+        body: payload,
+        keepalive: true
+      }).catch(function(){});
+    }
+  } catch (e) { /* 計測の失敗で診断を止めない */ }
+}
+
+function funnelStart(type){
+  funnel.sid = funnelNewSid();
+  funnel.type = type;
+  funnel.lastQuestion = 0;
+  funnel.completed = false;
+  funnel.leaveSent = false;
+  funnelSend("start", 1, false);
+}
+
+function funnelReach(question){
+  if (!funnel.sid || funnel.completed) return;
+  if (question === funnel.lastQuestion) return;
+  funnel.lastQuestion = question;
+  funnelSend("reach", question, false);
+}
+
+function funnelComplete(){
+  if (!funnel.sid) return;
+  funnel.completed = true;
+  funnelSend("complete", QUIZZES[funnel.type].questions.length, false);
+}
+
+function funnelApply(){
+  funnelSend("apply", 0, false);
+}
+
+function funnelLeave(){
+  if (!funnel.sid || funnel.completed || funnel.leaveSent) return;
+  funnel.leaveSent = true;
+  funnelSend("leave", funnel.lastQuestion, true);
+}
+
 /* ===== 画面遷移の状態 ===== */
 var view = { kind: "home" };
 var app = document.getElementById("app");
@@ -210,6 +294,7 @@ function render(){
   app.innerHTML = html;
   bind();
   window.scrollTo(0, 0);
+  if (view.kind === "quiz") funnelReach(quizAnswers.length + 1);
 }
 
 /* ===== トップ ===== */
@@ -431,7 +516,7 @@ function submitApplication(){
     headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
     body: params.toString()
   }).then(function(){
-    st.sending = false; st.done = true; render();
+    st.sending = false; st.done = true; funnelApply(); render();
   }).catch(function(){
     st.sending = false;
     st.error = "送信できませんでした。もう一度お試しください。";
@@ -448,12 +533,18 @@ function bind(){
         quizAnswers = [];
         formState = null;
         view = { kind: "quiz", type: el.getAttribute("data-type") };
+        funnelStart(view.type);
         render();
       } else if (action === "apply-direct"){
         formState = null;
         view = { kind: "apply", type: "sns" };
         render();
-      } else if (action === "quit" || action === "home"){
+      } else if (action === "quit"){
+        funnelLeave();
+        view = { kind: "home" };
+        formState = null;
+        render();
+      } else if (action === "home"){
         view = { kind: "home" };
         formState = null;
         render();
@@ -463,6 +554,7 @@ function bind(){
         if (quizAnswers.length >= def.questions.length){
           view = { kind: "result", type: view.type, answers: quizAnswers.slice() };
           formState = null;
+          funnelComplete();
         }
         render();
       } else if (action === "prev"){
@@ -472,6 +564,7 @@ function bind(){
         quizAnswers = [];
         formState = null;
         view = { kind: "quiz", type: view.type };
+        funnelStart(view.type);
         render();
       } else if (action === "type"){
         readFormInputs();
@@ -496,6 +589,12 @@ function bind(){
     });
   }
 }
+
+/* 離脱の捕捉: ページを閉じる・ブラウザバック・タブ切り替えで最後の設問を送る */
+window.addEventListener("pagehide", funnelLeave);
+document.addEventListener("visibilitychange", function(){
+  if (document.visibilityState === "hidden") funnelLeave();
+});
 
 render();
 </script>
