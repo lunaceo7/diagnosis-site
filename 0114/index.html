@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>集客の自己診断｜X・Threads集客診断／Muse自動化診断</title>
+<meta name="description" content="6つの質問に答えるだけ。自分の集客のどこが止まっているか、その場で分かります。結果の画面から、そのまま30分の個別相談に申し込めます。">
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#f6f5f2; --surface:#ffffff; --text:#1b1b1f; --dim:#6f6a61; --border:#e3ded4;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#171512; --surface:#221f1b; --text:#f2efe9; --dim:#a8a29a; --border:#3a362f; }
+  }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;
+    -webkit-font-smoothing:antialiased; }
+  main{ max-width:36rem; margin:0 auto; padding:0 1rem 2.5rem; }
+  button{ font:inherit; cursor:pointer; min-height:2rem; }
+  input,select{ font:inherit; min-height:2rem; }
+  .pt{ padding-top:1.5rem; }
+  .badge{ display:inline-block; border:1px solid var(--border); background:var(--surface);
+    border-radius:999px; padding:.25rem .75rem; font-size:.75rem; font-weight:700; color:var(--dim); }
+  h1{ font-size:28px; font-weight:700; line-height:1.35; margin:1rem 0 0; }
+  .lead{ margin-top:.75rem; font-size:15px; line-height:1.7; color:var(--dim); }
+  .cards{ margin-top:1.75rem; display:flex; flex-direction:column; gap:1rem; }
+  .card{ border:1px solid var(--border); background:var(--surface); border-radius:1rem; padding:1.25rem; }
+  .card .short{ font-size:.875rem; font-weight:500; margin:0; }
+  .card h2{ font-size:1.25rem; font-weight:700; margin:.25rem 0 0; }
+  .card .qlead{ margin-top:.5rem; font-size:.875rem; line-height:1.7; color:var(--dim); }
+  .card .meta{ margin-top:.75rem; font-size:.75rem; color:var(--dim); }
+  .btn-main{ margin-top:1rem; width:100%; border:none; border-radius:.75rem; padding:.75rem 1rem;
+    font-size:1rem; font-weight:700; color:#fff; }
+  .center-link{ margin-top:1.5rem; text-align:center; font-size:.875rem; color:var(--dim); }
+  .linklike{ background:none; border:none; padding:0; color:inherit; text-decoration:underline; font-size:.875rem; }
+  .backlink{ background:none; border:none; padding:0; font-size:.875rem; color:var(--dim); text-decoration:underline; }
+  footer{ margin-top:3rem; text-align:center; font-size:.75rem; color:var(--dim); }
+  /* quiz */
+  .progress-head{ display:flex; justify-content:space-between; align-items:baseline; font-size:.875rem; color:var(--dim); }
+  .progress-track{ margin-top:.5rem; height:.625rem; border-radius:999px; background:var(--border); overflow:hidden; }
+  .progress-bar{ height:100%; border-radius:999px; transition:width .3s; }
+  .question{ margin-top:2rem; font-size:22px; font-weight:700; line-height:1.6; }
+  .yn{ margin-top:2rem; display:grid; grid-template-columns:1fr 1fr; gap:.75rem; }
+  .yn button{ border-radius:.75rem; padding:1rem; font-size:1.125rem; font-weight:700; }
+  .yn .yes{ border:none; color:#fff; }
+  .yn .no{ border:2px solid var(--border); background:var(--surface); color:var(--text); }
+  /* contact（診断中の任意の連絡先） */
+  .contactbox{ margin-top:2.5rem; border-top:1px solid var(--border); padding-top:1rem; }
+  .contactbox .contact-lead{ margin:0; font-size:.8125rem; line-height:1.7; color:var(--dim); }
+  .contact-row{ margin-top:.5rem; display:flex; gap:.5rem; }
+  .contact-row input[type="email"]{ flex:1; min-width:0; border:1px solid var(--border); background:var(--surface);
+    color:var(--text); border-radius:.5rem; padding:.5rem .75rem; }
+  .contact-row button{ flex-shrink:0; border:1px solid var(--border); background:var(--surface); color:var(--text);
+    border-radius:.5rem; padding:.5rem 1rem; font-weight:700; }
+  .contact-done{ margin:0; font-size:.8125rem; color:var(--dim); }
+  .contact-error{ margin:.5rem 0 0; font-size:.8125rem; font-weight:700; color:#b91c1c; }
+  /* result */
+  .result-head{ display:flex; justify-content:space-between; align-items:center; gap:.75rem; }
+  .result-head .rtitle{ font-size:.875rem; font-weight:500; margin:0; }
+  .mini-badge{ flex-shrink:0; border:1px solid var(--border); background:var(--surface); border-radius:999px;
+    padding:.125rem .625rem; font-size:11px; font-weight:700; color:var(--dim); }
+  .score-row{ margin-top:.75rem; display:flex; align-items:flex-end; gap:.75rem; }
+  .score-num{ font-size:3.75rem; font-weight:700; line-height:1; }
+  .score-den{ padding-bottom:.25rem; font-size:1.125rem; color:var(--dim); }
+  .segbar{ margin-top:1rem; display:flex; gap:.375rem; }
+  .segbar div{ height:.625rem; flex:1; border-radius:999px; background:var(--border); }
+  .band-title{ margin-top:1.5rem; font-size:1.5rem; font-weight:700; line-height:1.4; }
+  .band-body{ margin-top:.75rem; font-size:15px; line-height:1.7; }
+  .listbox{ margin-top:1.5rem; }
+  .listbox h3{ font-size:1rem; font-weight:700; margin:0; }
+  .listbox ul{ margin:.75rem 0 0; padding:0; list-style:none; display:flex; flex-direction:column; gap:.5rem; }
+  .listbox li{ display:flex; gap:.5rem; font-size:15px; line-height:1.7; }
+  .consult{ margin-top:2rem; border-top:1px solid var(--border); padding-top:1.5rem; }
+  .consult h3{ font-size:1.25rem; font-weight:700; line-height:1.4; margin:0; }
+  .consult .csub{ margin-top:.5rem; font-size:.875rem; line-height:1.7; color:var(--dim); }
+  .consult ul{ margin:.75rem 0 0; padding:0; list-style:none; display:flex; flex-direction:column; gap:.375rem; }
+  .consult li{ display:flex; gap:.5rem; font-size:15px; }
+  .consult .free{ margin-top:.75rem; font-size:.875rem; color:var(--dim); }
+  .row-links{ margin-top:2rem; display:flex; gap:1rem; font-size:.875rem; color:var(--dim); }
+  /* form */
+  form.card{ margin-top:1.25rem; }
+  form h3{ font-size:1.125rem; font-weight:700; margin:0; }
+  fieldset{ border:none; margin:1rem 0 0; padding:0; }
+  legend{ font-size:.875rem; font-weight:700; padding:0; }
+  label.flabel{ font-size:.875rem; font-weight:700; display:block; }
+  .field{ margin-top:1rem; }
+  .field input[type="text"], .field input[type="email"]{
+    margin-top:.375rem; width:100%; border:1px solid var(--border); background:var(--bg); color:var(--text);
+    border-radius:.5rem; padding:.625rem .75rem; }
+  .typegrid{ margin-top:.5rem; display:grid; grid-template-columns:1fr 1fr; gap:.5rem; }
+  .typegrid button{ border:2px solid var(--border); background:var(--surface); color:var(--text);
+    border-radius:.75rem; padding:.75rem; text-align:left; }
+  .typegrid .tname{ display:block; font-size:.875rem; font-weight:700; }
+  .typegrid .trole{ display:block; font-size:.75rem; color:var(--dim); }
+  .fixedtype{ margin-top:.75rem; font-size:.875rem; color:var(--dim); }
+  .slotrow{ display:flex; align-items:center; gap:.5rem; margin-top:.75rem; }
+  .slotrow .slabel{ width:3.5rem; flex-shrink:0; font-size:.875rem; color:var(--dim); }
+  .slotrow input[type="date"]{ min-width:0; flex:1; border:1px solid var(--border); background:var(--bg); color:var(--text);
+    border-radius:.5rem; padding:.625rem .5rem; }
+  .slotrow select{ border:1px solid var(--border); background:var(--bg); color:var(--text);
+    border-radius:.5rem; padding:.625rem .5rem; }
+  .slotrow .del{ background:none; border:none; font-size:1.125rem; color:var(--dim); padding:0 .25rem; }
+  .addslot{ margin-top:.75rem; background:none; border:none; padding:0; font-size:.875rem; font-weight:700; text-decoration:underline; }
+  .slotnote{ margin-top:.75rem; font-size:.75rem; line-height:1.7; color:var(--dim); }
+  .form-error{ margin-top:1rem; font-size:.875rem; font-weight:700; color:#b91c1c; }
+  .btn-submit{ margin-top:1.25rem; width:100%; border:none; border-radius:.75rem; padding:.875rem 1rem;
+    font-size:1rem; font-weight:700; color:#fff; }
+  .btn-submit:disabled{ opacity:.5; }
+  .done h3{ font-size:1.125rem; font-weight:700; margin:0; }
+  .done p{ margin-top:.5rem; font-size:15px; line-height:1.7; }
+  h2.page{ margin-top:1rem; font-size:1.5rem; font-weight:700; line-height:1.4; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+"use strict";
+
+/* ===== 診断の定義（現行サイトと同一の文言） ===== */
+var QUIZZES = {
+  sns: {
+    type: "sns",
+    title: "X・Threads 集客診断",
+    short: "SNSを伸ばしたい方へ",
+    lead: "発信の土台がどこまでできているか、6つの質問で確認します。",
+    consultant: "竜崎さん",
+    consultantRole: "X・Threads攻略",
+    accent: "#111111",
+    formValue: "X・Threads集客の相談（竜崎悠さん）",
+    questions: [
+      "誰に向けて発信するか決まっている",
+      "発信するテーマが決まっている",
+      "週に3回以上、投稿を継続できている",
+      "プロフィールから申込・相談への導線がある",
+      "コメントや返信で交流を続けられている",
+      "どの投稿が伸びたか、数字で確認できている"
+    ],
+    listMode: "no",
+    listTitle: "これから取り組める項目",
+    bands: [
+      { min: 5, title: "土台はできています",
+        body: "発信の土台はそろっている段階です。あとは伸びた投稿の型を増やし、導線を太くする工夫が効きます。個別相談では、あなたの投稿データを見ながら次の一手を決めます。" },
+      { min: 3, title: "あと少しで回り出す段階です",
+        body: "できている部分と止まっている部分がはっきりしています。止まっている所を先に直すと、投稿が申込につながり始めます。個別相談では、直す順番を一緒に決めます。" },
+      { min: 0, title: "土台づくりから始める段階です",
+        body: "発信の相手とテーマが定まると、投稿は続けやすくなります。個別相談では、あなたの商品に合わせて土台の作り方から整理します。" }
+    ],
+    consultWhat: [
+      "今の集客の課題の整理",
+      "優先して直す場所と順番",
+      "明日から実行する具体的なアクション"
+    ]
+  },
+  muse: {
+    type: "muse",
+    title: "Muse 自動化診断",
+    short: "手を離して仕組み化したい方へ",
+    lead: "朝の情報収集やくり返し作業のうち、AIに任せられるものがどれだけあるか、6つの質問で確認します。",
+    consultant: "ルナCEO",
+    consultantRole: "Muse × 集客の仕組み化",
+    accent: "#c2410c",
+    formValue: "AI・Muse自動化の相談（ルナCEO）",
+    questions: [
+      "朝いちばんに、ニュースやSNS、メールを自分で見て回っている",
+      "業界の新しい情報を、まわりより遅れて知ることが多い",
+      "集めた情報を、投稿や告知の文章に直すのに時間がかかっている",
+      "毎朝・毎週くり返す、情報収集やまとめの作業がある",
+      "AIは使っているが、聞いて答えをもらう使い方で止まっている",
+      "寝ている間に終わらせたい作業はあるが、何をどう頼めばいいか決まっていない"
+    ],
+    listMode: "yes",
+    listTitle: "手放せる候補の作業",
+    bands: [
+      { min: 5, title: "手放せる朝の作業がはっきりしています",
+        body: "朝の情報収集やまとめの作業が、そのまま手作業で残っている状態です。寝ている間にAIへ任せる形に変えると、朝の時間が大きく減ります。個別相談では、最初に手放す1つを決めます。" },
+      { min: 3, title: "任せられる作業が見えてきています",
+        body: "手放せる作業が見えている段階です。効果の大きい所から任せると、無理なく回り始めます。個別相談では、あなたに合った手放し方をお伝えします。" },
+      { min: 0, title: "まずは任せる作業を1つ決める段階です",
+        body: "朝の作業は比較的整理されているようです。それでも、情報収集や確認のような小さい作業は任せられることがあります。個別相談では、残っている手作業を一緒に洗い出します。" }
+    ],
+    consultWhat: [
+      "今の集客の課題の整理",
+      "AIに任せられる業務の明確化",
+      "最初に手放す1つと、その進め方"
+    ]
+  }
+};
+
+var TIME_OPTIONS = ["10:00","11:00","13:00","14:00","15:00","16:00","19:00","20:00","21:00"];
+
+/* ===== 申込の送信先（既存のGoogleフォーム。画面は見せずブラウザから直接POST） ===== */
+var FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdQsEmuqNwgjQPt7rg3H-nv4xqiGy80oJVw3yFMpUti8OjDVw/formResponse";
+var ENTRY = {
+  name: "entry.1317271850",
+  contact: "entry.1056723730",
+  consultType: "entry.787346225",
+  prefDatetime: "entry.1448750204",
+  memo: "entry.548651926"
+};
+
+/* ===== ファネル計測（匿名） =====
+   診断の開始・設問への到達・完了・離脱を、名前やIPなしで記録する。
+   ただし、質問画面で本人が任意で残したメールアドレスだけは、event=contact として
+   別タブ（leads）に記録する（見込み客として扱うため。ファネル集計には混ぜない）。
+   送信先URL（FUNNEL_URL）が未設定なら計測だけが無効になり、診断の動作には影響しない。
+   設計: funnel-design.md ／ デプロイ手順: funnel-deploy.md */
+var FUNNEL_URL = "https://script.google.com/macros/s/AKfycbygRWDmLyTwp7yd5Xst-jyM23e2fF3kijI1Y8My4aacXIwKuOaFvlckjo0WEJ1j9I5jXQ/exec"; /* ← デプロイ後に Apps Script のウェブアプリURLを設定する */
+var FUNNEL_OCCASION = "0114"; /* 対象回の識別子（申込タブ名と揃える） */
+
+var funnel = {
+  sid: null,        /* 診断1回ごとの匿名ID */
+  type: null,       /* 診断種別（sns / muse） */
+  lastQuestion: 0,  /* 最後に表示された設問番号（1始まり） */
+  completed: false, /* 全問回答済みか */
+  leaveSent: false, /* 離脱イベントを送ったか */
+  contactSent: false, /* 任意の連絡先を送信済みか */
+  contactDraft: "",   /* 連絡先欄の入力途中の値（再描画で消えないように保持） */
+  contactError: ""    /* 連絡先欄のエラー表示 */
+};
+
+function funnelNewSid(){
+  try {
+    var buf = new Uint8Array(8);
+    crypto.getRandomValues(buf);
+    return Array.prototype.map.call(buf, function(b){
+      return ("0" + b.toString(16)).slice(-2);
+    }).join("");
+  } catch (e) {
+    return "s" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+  }
+}
+
+function funnelSend(eventName, question, useBeacon){
+  if (!FUNNEL_URL || !funnel.sid) return;
+  try {
+    /* 送信はGET（クエリ）で行う。Apps Scriptの /exec はPOSTに302を返し、
+       ブラウザは302でPOSTをGETへ変えて本文を落とすため、POSTでは届かない。
+       2026-12-27の実地テストで確認済み（curlの強制POSTは着信、ブラウザPOSTは不着）。 */
+    var url = FUNNEL_URL
+      + "?occasion=" + encodeURIComponent(FUNNEL_OCCASION)
+      + "&sid=" + encodeURIComponent(funnel.sid)
+      + "&type=" + encodeURIComponent(funnel.type || "")
+      + "&event=" + encodeURIComponent(eventName)
+      + "&question=" + encodeURIComponent(question || 0)
+      + "&at=" + encodeURIComponent(new Date().toISOString());
+    if (useBeacon && typeof navigator !== "undefined" && navigator.sendBeacon) {
+      navigator.sendBeacon(url);
+    } else {
+      fetch(url, { method: "GET", mode: "no-cors", keepalive: true }).catch(function(){});
+    }
+  } catch (e) { /* 計測の失敗で診断を止めない */ }
+}
+
+function funnelStart(type){
+  funnel.sid = funnelNewSid();
+  funnel.type = type;
+  funnel.lastQuestion = 0;
+  funnel.completed = false;
+  funnel.leaveSent = false;
+  funnel.contactSent = false;
+  funnel.contactDraft = "";
+  funnel.contactError = "";
+  funnelSend("start", 1, false);
+}
+
+/* 任意の連絡先の送信。ファネルと同じGET方式で event=contact として送り、
+   受け側で leads タブに記録される。失敗しても診断は止めない。 */
+function funnelContact(email){
+  if (!FUNNEL_URL || !funnel.sid || funnel.contactSent) return;
+  funnel.contactSent = true;
+  try {
+    var url = FUNNEL_URL
+      + "?occasion=" + encodeURIComponent(FUNNEL_OCCASION)
+      + "&sid=" + encodeURIComponent(funnel.sid)
+      + "&type=" + encodeURIComponent(funnel.type || "")
+      + "&event=contact"
+      + "&question=" + encodeURIComponent(funnel.lastQuestion || 0)
+      + "&email=" + encodeURIComponent(email)
+      + "&at=" + encodeURIComponent(new Date().toISOString());
+    fetch(url, { method: "GET", mode: "no-cors", keepalive: true }).catch(function(){});
+  } catch (e) { /* 送信の失敗で診断を止めない */ }
+}
+
+function funnelReach(question){
+  if (!funnel.sid || funnel.completed) return;
+  if (question === funnel.lastQuestion) return;
+  funnel.lastQuestion = question;
+  funnelSend("reach", question, false);
+}
+
+function funnelComplete(){
+  if (!funnel.sid) return;
+  funnel.completed = true;
+  funnelSend("complete", QUIZZES[funnel.type].questions.length, false);
+}
+
+function funnelApply(){
+  funnelSend("apply", 0, false);
+}
+
+function funnelLeave(){
+  if (!funnel.sid || funnel.completed || funnel.leaveSent) return;
+  funnel.leaveSent = true;
+  funnelSend("leave", funnel.lastQuestion, false);
+}
+
+/* ===== 画面遷移の状態 ===== */
+var view = { kind: "home" };
+var app = document.getElementById("app");
+
+function esc(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+
+function render(){
+  var html = "";
+  if (view.kind === "home") html = homeHtml();
+  else if (view.kind === "quiz") html = quizHtml();
+  else if (view.kind === "result") html = resultHtml();
+  else if (view.kind === "apply") html = applyPageHtml();
+  html += '<footer>この診断サイトは Muse で作成しました</footer>';
+  app.innerHTML = html;
+  bind();
+  window.scrollTo(0, 0);
+  if (view.kind === "quiz") funnelReach(quizAnswers.length + 1);
+}
+
+/* ===== トップ ===== */
+function homeHtml(){
+  var cards = Object.keys(QUIZZES).map(function(key){
+    var q = QUIZZES[key];
+    return '<article class="card" style="border-top:4px solid ' + q.accent + '">' +
+      '<p class="short" style="color:' + q.accent + '">' + esc(q.short) + '</p>' +
+      '<h2>' + esc(q.title) + '</h2>' +
+      '<p class="qlead">' + esc(q.lead) + '</p>' +
+      '<p class="meta">質問は6つ・約1分／担当: ' + esc(q.consultant) + '（' + esc(q.consultantRole) + '）</p>' +
+      '<button type="button" class="btn-main" style="background:' + q.accent + '" data-action="start" data-type="' + key + '">診断をはじめる</button>' +
+      '</article>';
+  }).join("");
+  return '<header style="padding-top:2rem">' +
+    '<p class="badge">このサイトは Muse で作成</p>' +
+    '<h1>集客の自己診断</h1>' +
+    '<p class="lead">6つの質問に答えるだけ。自分の集客のどこが止まっているか、その場で分かります。結果の画面から、そのまま30分の個別相談に申し込めます。</p>' +
+    '</header>' +
+    '<div class="cards">' + cards + '</div>' +
+    '<p class="center-link">診断せずに申し込む場合は <button type="button" class="linklike" data-action="apply-direct">こちら</button></p>';
+}
+
+/* ===== 診断 ===== */
+var quizAnswers = [];
+function quizHtml(){
+  var def = QUIZZES[view.type];
+  var index = quizAnswers.length;
+  var total = def.questions.length;
+  var current = def.questions[index];
+  var pct = Math.round((index / total) * 100);
+  var h = '<section class="pt">' +
+    '<button type="button" class="backlink" data-action="quit">← やめる</button>' +
+    '<h2 class="page">' + esc(def.title) + '</h2>' +
+    '<div style="margin-top:1.25rem">' +
+      '<div class="progress-head"><span>質問 ' + Math.min(index + 1, total) + ' / ' + total + '</span><span>' + pct + '%</span></div>' +
+      '<div class="progress-track" role="progressbar" aria-label="診断の進み具合" aria-valuenow="' + index + '" aria-valuemin="0" aria-valuemax="' + total + '">' +
+        '<div class="progress-bar" style="width:' + pct + '%;background:' + def.accent + '"></div>' +
+      '</div>' +
+    '</div>';
+  if (current !== undefined){
+    h += '<div style="margin-top:2rem">' +
+      '<p class="question">' + esc(current) + '</p>' +
+      '<div class="yn">' +
+        '<button type="button" class="yes" style="background:' + def.accent + '" data-action="answer" data-value="yes">はい</button>' +
+        '<button type="button" class="no" data-action="answer" data-value="no">いいえ</button>' +
+      '</div>' +
+      (index > 0 ? '<button type="button" class="backlink" style="margin-top:1.5rem" data-action="prev">← 前の質問に戻る</button>' : '') +
+      '</div>';
+  }
+  h += contactBoxHtml();
+  return h + '</section>';
+}
+
+/* 診断中の任意の連絡先欄。質問画面の下に小さく置き、診断の流れは止めない。
+   入力しなくても診断・結果・申込は今までどおり全部できる。 */
+function contactBoxHtml(){
+  if (funnel.contactSent){
+    return '<div class="contactbox" id="contact-box"><p class="contact-done">受け付けました</p></div>';
+  }
+  return '<div class="contactbox" id="contact-box">' +
+    '<p class="contact-lead">結果の続きや個別相談の案内をメールで受け取る方は、こちらにメールアドレスを残せます（任意）</p>' +
+    '<div class="contact-row">' +
+      '<input type="email" id="contact-email" autocomplete="email" inputmode="email" placeholder="メールアドレス" value="' + esc(funnel.contactDraft) + '">' +
+      '<button type="button" data-action="contact-send">送る</button>' +
+    '</div>' +
+    (funnel.contactError ? '<p class="contact-error" role="alert">' + esc(funnel.contactError) + '</p>' : '') +
+    '</div>';
+}
+
+/* ===== 結果 ===== */
+function resultHtml(){
+  var def = QUIZZES[view.type];
+  var answers = view.answers;
+  var score = answers.filter(Boolean).length;
+  var band = def.bands.slice().sort(function(a,b){ return b.min - a.min; })
+    .find(function(b){ return score >= b.min; }) || def.bands[def.bands.length - 1];
+  var listItems = def.questions.filter(function(_, i){
+    return def.listMode === "yes" ? answers[i] : !answers[i];
+  });
+  var h = '<section class="pt">' +
+    '<div class="result-head"><p class="rtitle" style="color:' + def.accent + '">' + esc(def.title) + ' の結果</p>' +
+    '<p class="mini-badge">Muse で作成</p></div>' +
+    '<div class="score-row"><span class="score-num">' + score + '</span><span class="score-den">/ ' + def.questions.length + ' 項目</span></div>' +
+    '<div class="segbar" aria-hidden="true">' +
+      def.questions.map(function(_, i){
+        return '<div style="' + (answers[i] ? 'background:' + def.accent : '') + '"></div>';
+      }).join("") +
+    '</div>' +
+    '<h2 class="band-title">' + esc(band.title) + '</h2>' +
+    '<p class="band-body">' + esc(band.body) + '</p>';
+  if (listItems.length > 0){
+    h += '<div class="card listbox"><h3>' + esc(def.listTitle) + '</h3><ul>' +
+      listItems.map(function(item){
+        return '<li><span aria-hidden="true" style="color:' + def.accent + '">●</span><span>' + esc(item) + '</span></li>';
+      }).join("") + '</ul></div>';
+  }
+  h += '<div class="consult">' +
+    '<h3>30分の個別相談で、あなたの場合はどうするか決めます</h3>' +
+    '<p class="csub">担当は' + esc(def.consultant) + '（' + esc(def.consultantRole) + '）です。相談では次のことを持ち帰れます。</p>' +
+    '<ul>' + def.consultWhat.map(function(item){
+      return '<li><span aria-hidden="true" style="color:' + def.accent + '">✓</span><span>' + esc(item) + '</span></li>';
+    }).join("") + '</ul>' +
+    '<p class="free">無料・オンライン（Zoom）・30分です。</p>' +
+    '<div style="margin-top:1.25rem">' + formHtml(def.type, score, true, answers, band.title) + '</div>' +
+    '</div>' +
+    '<div class="row-links">' +
+      '<button type="button" class="linklike" data-action="restart">もう一度診断する</button>' +
+      '<button type="button" class="linklike" data-action="home">トップへ戻る</button>' +
+    '</div></section>';
+  return h;
+}
+
+/* ===== 申込ページ（診断せずに申し込む） ===== */
+function applyPageHtml(){
+  return '<section class="pt">' +
+    '<button type="button" class="backlink" data-action="home">← 診断のトップへ戻る</button>' +
+    '<h2 class="page">個別相談に申し込む</h2>' +
+    '<p class="lead">SNSを伸ばしたい方は竜崎さん、X・Threadsの運用から手を離してAIに任せ、仕組み化したい方はルナCEOが担当します。</p>' +
+    '<div style="margin-top:1.25rem">' + formHtml(view.type, null, false, null, null) + '</div>' +
+    '</section>';
+}
+
+/* ===== 申込フォーム（1/14形：結果画面は「相談する」ボタン→名前・メールのみ） ===== */
+var formState = null;
+function newFormState(type, score, fixedType, answers, bandTitle){
+  return {
+    consultType: type, score: score, fixedType: fixedType,
+    answers: answers, bandTitle: bandTitle,
+    revealed: !fixedType,
+    name: "", contact: "",
+    error: "", done: false, sending: false
+  };
+}
+function formHtml(type, score, fixedType, answers, bandTitle){
+  if (!formState || formState.consultType !== type || formState.score !== score || formState.fixedType !== fixedType){
+    formState = newFormState(type, score, fixedType, answers, bandTitle);
+  }
+  var st = formState;
+  var def = QUIZZES[st.consultType];
+  if (st.done){
+    return '<div class="card done" role="status">' +
+      '<h3>申し込みを受け付けました</h3>' +
+      '<p>担当の' + esc(def.consultant) + 'から、いただいた連絡先へ日程のご連絡をします。そのままお待ちください。</p>' +
+      '</div>';
+  }
+  if (st.fixedType && !st.revealed){
+    return '<button type="button" class="btn-main" style="background:' + def.accent + '" data-action="consult-open">相談する</button>';
+  }
+  var h = '<form class="card" id="apply-form" novalidate>' +
+    '<h3>個別相談の申込</h3>';
+  if (!st.fixedType){
+    h += '<fieldset><legend>相談の担当</legend><div class="typegrid">' +
+      Object.keys(QUIZZES).map(function(key){
+        var q = QUIZZES[key];
+        var selected = st.consultType === key;
+        return '<button type="button" data-action="type" data-type="' + key + '" aria-pressed="' + selected + '"' +
+          ' style="border-color:' + (selected ? q.accent : 'var(--border)') + ';background:' + (selected ? 'var(--bg)' : 'var(--surface)') + '">' +
+          '<span class="tname">' + esc(q.consultant) + '</span>' +
+          '<span class="trole">' + esc(q.consultantRole) + '</span></button>';
+      }).join("") + '</div></fieldset>';
+  } else {
+    h += '<p class="fixedtype">担当: ' + esc(def.consultant) + '（' + esc(def.consultantRole) + '）</p>';
+  }
+  h += '<div class="field"><label class="flabel" for="apply-name">お名前</label>' +
+    '<input type="text" id="apply-name" autocomplete="name" value="' + esc(st.name) + '"></div>' +
+    '<div class="field"><label class="flabel" for="apply-contact">連絡先（メールアドレス）</label>' +
+    '<input type="email" id="apply-contact" autocomplete="email" inputmode="email" placeholder="日程の連絡を受け取れるアドレス" value="' + esc(st.contact) + '"></div>' +
+    '<p class="slotnote">希望日時は伺いません。日程は担当からご連絡します。</p>' +
+    (st.error ? '<p class="form-error" role="alert">' + esc(st.error) + '</p>' : '') +
+    '<button type="submit" class="btn-submit" style="background:' + def.accent + '"' + (st.sending ? ' disabled' : '') + '>' +
+      (st.sending ? '送信中…' : 'この内容で申し込む') + '</button>' +
+    '</form>';
+  return h;
+}
+
+function readFormInputs(){
+  if (!formState) return;
+  var nameEl = document.getElementById("apply-name");
+  var contactEl = document.getElementById("apply-contact");
+  if (nameEl) formState.name = nameEl.value;
+  if (contactEl) formState.contact = contactEl.value;
+}
+
+function submitApplication(){
+  var st = formState;
+  readFormInputs();
+  if (!st.name.trim()){ st.error = "お名前を入力してください。"; render(); return; }
+  if (!st.contact.trim()){ st.error = "連絡先を入力してください。"; render(); return; }
+
+  var def = QUIZZES[st.consultType];
+  var memoText = "";
+  var prefText = "希望日時の指定なし（診断なしの申込）";
+  if (st.answers){
+    var answersText = st.answers.map(function(a, i){
+      return "Q" + (i + 1) + (a ? "はい" : "いいえ");
+    }).join(" ");
+    memoText = "診断結果｜" + def.title + "｜スコア：" + st.score + "/6｜判定：" + st.bandTitle + "｜回答：" + answersText;
+    prefText = "希望日時の指定なし（結果画面からの相談）";
+  }
+  var params = new URLSearchParams();
+  params.append(ENTRY.name, st.name.trim());
+  params.append(ENTRY.contact, st.contact.trim());
+  params.append(ENTRY.consultType, def.formValue);
+  params.append(ENTRY.prefDatetime, prefText);
+  params.append(ENTRY.memo, memoText);
+
+  st.sending = true; st.error = "";
+  render();
+  fetch(FORM_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+    body: params.toString()
+  }).then(function(){
+    st.sending = false; st.done = true; funnelApply(); render();
+  }).catch(function(){
+    st.sending = false;
+    st.error = "送信できませんでした。もう一度お試しください。";
+    render();
+  });
+}
+
+/* ===== イベント配線 ===== */
+function bind(){
+  document.querySelectorAll("[data-action]").forEach(function(el){
+    el.addEventListener("click", function(){
+      var action = el.getAttribute("data-action");
+      if (action === "start"){
+        quizAnswers = [];
+        formState = null;
+        view = { kind: "quiz", type: el.getAttribute("data-type") };
+        funnelStart(view.type);
+        render();
+      } else if (action === "apply-direct"){
+        formState = null;
+        view = { kind: "apply", type: "sns" };
+        render();
+      } else if (action === "quit"){
+        funnelLeave();
+        view = { kind: "home" };
+        formState = null;
+        render();
+      } else if (action === "home"){
+        view = { kind: "home" };
+        formState = null;
+        render();
+      } else if (action === "answer"){
+        var def = QUIZZES[view.type];
+        quizAnswers.push(el.getAttribute("data-value") === "yes");
+        if (quizAnswers.length >= def.questions.length){
+          view = { kind: "result", type: view.type, answers: quizAnswers.slice() };
+          formState = null;
+          funnelComplete();
+        }
+        render();
+      } else if (action === "prev"){
+        quizAnswers = quizAnswers.slice(0, -1);
+        render();
+      } else if (action === "restart"){
+        quizAnswers = [];
+        formState = null;
+        view = { kind: "quiz", type: view.type };
+        funnelStart(view.type);
+        render();
+      } else if (action === "consult-open"){
+        if (formState) formState.revealed = true;
+        render();
+      } else if (action === "type"){
+        readFormInputs();
+        formState.consultType = el.getAttribute("data-type");
+        render();
+      } else if (action === "contact-send"){
+        var emailEl = document.getElementById("contact-email");
+        var email = emailEl ? emailEl.value.trim() : "";
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+          funnel.contactError = "メールアドレスの形を確認してください。";
+          render();
+          return;
+        }
+        funnel.contactError = "";
+        funnelContact(email);
+        /* 診断の流れを止めないよう、画面全体は描き直さず欄だけ差し替える */
+        var box = document.getElementById("contact-box");
+        if (box) box.innerHTML = '<p class="contact-done">受け付けました</p>';
+      }
+    });
+  });
+  /* 連絡先欄の入力途中の値を保持する（回答で再描画されても消えないように） */
+  var contactEl = document.getElementById("contact-email");
+  if (contactEl){
+    contactEl.addEventListener("input", function(){
+      funnel.contactDraft = contactEl.value;
+    });
+  }
+  var form = document.getElementById("apply-form");
+  if (form){
+    form.addEventListener("submit", function(ev){
+      ev.preventDefault();
+      submitApplication();
+    });
+  }
+}
+
+/* 離脱の捕捉: ページを閉じる・ブラウザバック・タブ切り替えで最後の設問を送る */
+window.addEventListener("pagehide", funnelLeave);
+document.addEventListener("visibilitychange", function(){
+  if (document.visibilityState === "hidden") funnelLeave();
+});
+
+render();
+</script>
+</body>
+</html>
